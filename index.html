@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui és més probable?</title>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{background:#14396b;color:#fff;font-family:"Trebuchet MS",Verdana,sans-serif;text-align:center}
+#dalt{position:absolute;top:0;left:0;right:0;bottom:38%;display:table;width:100%;height:62%}
+#centre{display:table-cell;vertical-align:middle;padding:0 6%}
+#inici{font-size:3.2vw;color:#ffd23f;margin:0 0 2vh}
+#pregunta{font-size:4.8vw;line-height:1.2;font-weight:bold;margin:0}
+#compte{font-size:1.8vw;margin:3vh 0 0;color:#b9cdea}
+button{position:absolute;bottom:3%;height:34%;border:0;border-radius:24px;font-family:inherit;font-weight:bold;font-size:5vw;cursor:pointer}
+#enrere{left:2%;width:30%;background:#fff;color:#14396b}
+#seguent{right:2%;width:64%;background:#ffd23f;color:#14213d}
+button:focus,button:hover{outline:8px solid #ff6b6b}
+@media (orientation:portrait){#inici{font-size:6vw}#pregunta{font-size:8vw}#compte{font-size:4vw}button{font-size:7vw}}
+</style>
+</head>
+<body>
+<div id="dalt"><div id="centre">
+<p id="inici">Qui és més probable que…</p>
+<p id="pregunta">Carregant…</p>
+<p id="compte"></p>
+</div></div>
+<button id="enrere" type="button">Enrere</button>
+<button id="seguent" type="button">Següent</button>
+<script>
+// LES VOSTRES PREGUNTES: afegiu-les aquí, entre cometes i amb una coma al final.
+var nostres = [
+];
+
+var comunes = [
+"s'adormi al sofà abans que acabi la pel·lícula?",
+"perdi les claus de casa?",
+"arribi tard al seu propi aniversari?",
+"rigui en el moment menys adequat?",
+"es mengi l'últim tros sense preguntar?",
+"guanyi un concurs de cuina?",
+"cremi una truita?",
+"sobrevisqui en una illa deserta?",
+"es faci famós per casualitat?",
+"parli amb un desconegut durant una hora?",
+"plori amb un anunci?",
+"s'oblidi d'on ha aparcat?",
+"adopti un animal sense avisar ningú?",
+"canti a ple pulmó a la dutxa?",
+"faci trampes en un joc de taula?",
+"s'enfadi perquè ha perdut al parxís?",
+"gasti tots els diners en una tonteria?",
+"enviï un missatge a la persona equivocada?",
+"es perdi fins i tot amb el GPS?",
+"digui «en cinc minuts hi soc» quan encara és al llit?",
+"guardi capses buides «per si de cas»?",
+"munti un moble sense mirar les instruccions?",
+"se'n vagi a viure a l'altra punta del món?",
+"sigui alcalde del poble?",
+"s'espanti amb la seva pròpia ombra?",
+"tingui la nevera plena de coses caducades?",
+"faci cent fotos del mateix plat?",
+"es quedi sense bateria en el pitjor moment?",
+"expliqui un acudit i s'oblidi del final?",
+"participi en un programa de televisió?",
+"porti menjar a la bossa a tot arreu?",
+"comenci una dieta un dilluns i l'acabi el dimarts?",
+"parli amb les plantes?",
+"descobreixi el regal abans d'hora?",
+"ronqui més fort?",
+"s'apunti al gimnàs i no hi vagi mai?",
+"es cregui una notícia falsa?",
+"mati una aranya per salvar tota la família?",
+"surti corrent quan vegi una aranya?",
+"trigui més a triar què demanar al restaurant?",
+"es posi a ballar al mig del carrer?",
+"oblidi felicitar algú de la família?",
+"guanyi la loteria i no ho digui a ningú?",
+"trenqui alguna cosa i dissimuli?",
+"arribi a fer cent anys?",
+"discuteixi amb el GPS?",
+"es posi la roba del revés sense adonar-se'n?",
+"organitzi un viatge amb un horari al minut?",
+"es deixi la maleta a casa?",
+"acabi sent l'ànima de la festa?"
+];
+
+var totes = nostres.concat(comunes);
+var ordre = [], pos = 0;
+
+function barreja() {
+  var a = [], i, j, t;
+  for (i = 0; i < totes.length; i++) a.push(i);
+  for (i = a.length - 1; i > 0; i--) {
+    j = Math.floor(Math.random() * (i + 1));
+    t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function desa() {
+  try { localStorage.setItem("joc", JSON.stringify({o: ordre, p: pos, n: totes.join("|")})); } catch (e) {}
+}
+function mostra() {
+  document.getElementById("pregunta").textContent = totes[ordre[pos]];
+  document.getElementById("compte").textContent = "Pregunta " + (pos + 1) + " de " + totes.length;
+  desa();
+}
+document.getElementById("seguent").onclick = function () {
+  pos++;
+  if (pos >= ordre.length) {
+    var ultima = ordre[ordre.length - 1];
+    ordre = barreja(); pos = 0;
+    if (ordre[0] === ultima) ordre.reverse();
+  }
+  mostra();
+};
+document.getElementById("enrere").onclick = function () {
+  if (pos > 0) { pos--; mostra(); }
+};
+try {
+  var d = JSON.parse(localStorage.getItem("joc"));
+  if (d && d.n === totes.join("|")) { ordre = d.o; pos = d.p; }
+} catch (e) {}
+if (!ordre.length) ordre = barreja();
+mostra();
+document.getElementById("seguent").focus();
+</script>
+</body>
+</html>
