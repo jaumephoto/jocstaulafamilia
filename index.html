@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joc de taula en família</title>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{background:#14396b;color:#fff;font-family:"Trebuchet MS",Verdana,sans-serif;text-align:center}
+#dalt{position:absolute;top:0;left:0;right:0;bottom:38%;display:table;width:100%;height:62%}
+#centre{display:table-cell;vertical-align:middle;padding:0 6%}
+#inici{font-size:3.2vw;color:#ffd23f;margin:0 0 2vh}
+#pregunta{font-size:4.6vw;line-height:1.2;font-weight:bold;margin:0}
+#compte{font-size:1.8vw;margin:3vh 0 0;color:#b9cdea}
+button{position:absolute;bottom:3%;height:34%;border:0;border-radius:24px;font-family:inherit;font-weight:bold;font-size:5vw;cursor:pointer}
+#enrere{left:2%;width:30%;background:#fff;color:#14396b}
+#seguent{right:2%;width:64%;background:#ffd23f;color:#14213d}
+button:focus,button:hover{outline:8px solid #ff6b6b}
+@media (orientation:portrait){#inici{font-size:6vw}#pregunta{font-size:8vw}#compte{font-size:4vw}button{font-size:7vw}}
+</style>
+</head>
+<body>
+<div id="dalt"><div id="centre">
+<p id="pregunta">Carregant…</p>
+<p id="compte"></p>
+</div></div>
+<button id="enrere" type="button">Enrere</button>
+<button id="seguent" type="button">Següent</button>
+<script>
+// LES VOSTRES PREGUNTES: afegiu-les aquí, entre cometes i amb una coma al final.
+var nostres = [
+];
+
+var comunes = [
+"Hi ha una festa al pis de baix. Qui baixa en sabatilles a dir-los alguna cosa?",
+"Se'n va la llum a tota la casa. Qui crida primer?",
+"El cambrer porta un plat equivocat. Qui se'l menja sense dir res?",
+"Apareix una panerola a la cuina. A qui li toca fer de valent… i qui fuig?",
+"Us quedeu tancats a l'ascensor. Qui perd els nervis abans?",
+"Truquen a la porta un diumenge a les vuit del matí. Qui fa veure que no hi és?",
+"Ens toca la grossa de Nadal. Qui s'ho gasta tot en un mes?",
+"Som en una illa deserta. Qui aconsegueix fer foc?",
+"Cal tornar una cosa a la botiga sense tiquet. A qui enviem?",
+"El GPS ens porta per un camí de cabres. Qui continua endavant tan tranquil?",
+"Sona el karaoke. Qui agafa el micro i ja no el deixa anar?",
+"Un famós s'asseu a la taula del costat. Qui li demana una foto?",
+"Queda l'últim caneló. Qui se l'emporta sense preguntar?",
+"Es crema el dinar de festa. Qui diu que «així té més gust»?",
+"Perdem el vol. De qui ha estat la culpa, segurament?",
+"Algú ha de fer el discurs del brindis. Qui acaba plorant?",
+"Arriba un paquet per al veí. Qui té la temptació d'espiar què és?",
+"Hi ha una aranya enorme a la dutxa. Qui es queda sense dutxar-se?",
+"Muntem un moble nou. Qui llença les instruccions?",
+"Ens conviden a un casament. Qui és l'últim a marxar de la pista?",
+"Algú s'ha deixat la nevera oberta tota la nit. Cap a qui miren tots?",
+"Ve un extraterrestre al menjador. Qui li ofereix alguna cosa per picar?",
+"T'has equivocat de grup i has enviat un àudio compromès. A qui li passa més?",
+"Hi ha cua al súper i algú es cola. Qui li ho diu?",
+"Trobem un bitllet de 50 euros al carrer. Qui buscaria l'amo?",
+"Toca apuntar-se a un concurs de la tele. Qui arribaria a la final?",
+"El gos del veí no para de bordar. Qui li escriu una nota al replà?",
+"Anem de càmping i plou. Qui demana tornar a casa primer?",
+"Sobren entrepans al bufet. Qui se n'emporta a la bossa?",
+"Ha marxat el wifi. Qui ho viu com una tragèdia?",
+"Un venedor truca per telèfon. Qui s'hi passa mitja hora xerrant?",
+"Hem d'amagar un regal. Qui ho espatlla abans d'hora?",
+"Hi ha un soroll estrany de nit. Qui s'aixeca amb l'escombra?",
+"Ens posem a jugar a cartes. Qui fa trampes?",
+"Algú ha trencat un gerro. Qui ho dissimula millor?",
+"La tieta porta un jersei horrorós de regal. Qui posa més bona cara?",
+"Ens quedem sense gasolina. Qui havia dit que «encara en quedava»?",
+"Hem de sortir d'aquí a cinc minuts. Qui encara és a la dutxa?",
+"Es presenta una visita sense avisar. Qui amaga el desordre sota el sofà?",
+"Un dia sense mòbil. Qui no ho aguantaria?",
+"Fem un viatge en grup. Qui porta la maleta més plena?",
+"Comença un apocalipsi zombi. Qui cau primer?",
+"Demanen un voluntari al circ. Qui aixeca la mà?",
+"Cal matinar per veure sortir el sol. Qui es fa el dormit?",
+"La pel·lícula és molt trista. Qui diu que li ha entrat alguna cosa a l'ull?",
+"Ens perdem a la muntanya. Qui assegura que sap el camí sense saber-ho?",
+"Toca triar restaurant. Qui diu «m'és igual» i després es queixa?",
+"Si poguéssiu viure en una altra època, qui encaixaria millor a l'Edat Mitjana?",
+"D'aquí a vint anys, qui serà el més rondinaire?",
+"Algú de la família es fa viral a internet. Qui és i per què?"
+];
+
+var totes = nostres.concat(comunes);
+var ordre = [], pos = 0;
+
+function barreja() {
+  var a = [], i, j, t;
+  for (i = 0; i < totes.length; i++) a.push(i);
+  for (i = a.length - 1; i > 0; i--) {
+    j = Math.floor(Math.random() * (i + 1));
+    t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function desa() {
+  try { localStorage.setItem("joc", JSON.stringify({o: ordre, p: pos, n: totes.join("|")})); } catch (e) {}
+}
+function mostra() {
+  document.getElementById("pregunta").textContent = totes[ordre[pos]];
+  document.getElementById("compte").textContent = "Pregunta " + (pos + 1) + " de " + totes.length;
+  desa();
+}
+document.getElementById("seguent").onclick = function () {
+  pos++;
+  if (pos >= ordre.length) {
+    var ultima = ordre[ordre.length - 1];
+    ordre = barreja(); pos = 0;
+    if (ordre[0] === ultima) ordre.reverse();
+  }
+  mostra();
+};
+document.getElementById("enrere").onclick = function () {
+  if (pos > 0) { pos--; mostra(); }
+};
+try {
+  var d = JSON.parse(localStorage.getItem("joc"));
+  if (d && d.n === totes.join("|")) { ordre = d.o; pos = d.p; }
+} catch (e) {}
+if (!ordre.length) ordre = barreja();
+mostra();
+document.getElementById("seguent").focus();
+</script>
+</body>
+</html>
